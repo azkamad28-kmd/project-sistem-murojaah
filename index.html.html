@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-BOT 30 | Sistem Muraja'ah Al-Qur'an Futuristik</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Futuristik), Inter (UI), Amiri (Teks Arab) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Robotik Sintetis (Tanpa file eksternal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        cyber: ['Orbitron', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#060B19',
+                            panel: '#0D152B',
+                            border: '#1E293B',
+                            cyan: '#00F0FF',
+                            emerald: '#10B981',
+                            gold: '#F59E0B',
+                            purple: '#8B5CF6'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                        'scanline': 'scanline 6s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, filter: 'drop-shadow(0 0 8px rgba(0, 240, 255, 0.8))' },
+                            '50%': { opacity: 0.7, filter: 'drop-shadow(0 0 2px rgba(0, 240, 255, 0.3))' },
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(1000%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar Belakang Grid Cyber & Efek Kaca */
+        body {
+            background-color: #060B19;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.06), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.06), transparent 25%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.3) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.3) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: #E2E8F0;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(13, 21, 43, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        /* Animasi Mata & Inti Robot SVG */
+        .robot-eye {
+            animation: blink 4.5s infinite;
+            transform-origin: center;
+        }
+
+        @keyframes blink {
+            0%, 96%, 100% { transform: scaleY(1); }
+            98% { transform: scaleY(0.1); }
+        }
+
+        .holo-ring {
+            stroke-dasharray: 20 10 5 10;
+            animation: rotateRing 15s linear infinite;
+            transform-origin: center;
+        }
+
+        .holo-ring-reverse {
+            stroke-dasharray: 15 15;
+            animation: rotateRingReverse 10s linear infinite;
+            transform-origin: center;
+        }
+
+        @keyframes rotateRing {
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes rotateRingReverse {
+            100% { transform: rotate(-360deg); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060B19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+
+        /* Efek Teks Arab Bersinar */
+        .arabic-glow {
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.35);
+            line-height: 2.2;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-900">
+
+    <!-- Notifikasi Toast (Pengganti Alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header / Navigasi Utama -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-4 py-3 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-emerald-500 p-0.5 shadow-lg shadow-cyan-500/20">
+                    <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-cyan-400 text-lg animate-pulse"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="font-cyber font-bold text-lg sm:text-xl tracking-wider bg-gradient-to-r from-cyan-400 via-emerald-300 to-amber-300 bg-clip-text text-transparent">
+                        Q-BOT <span class="text-white">30</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 tracking-widest uppercase">Sistem Muraja'ah AI</p>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab -->
+            <nav class="flex items-center gap-1 sm:gap-2 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm">
+                    <i class="fa-solid fa-microchip mr-1.5"></i>Dashboard
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-brain mr-1.5"></i>Uji Hafalan
+                </button>
+                <button onclick="switchTab('schedule')" id="tab-schedule" class="nav-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-check mr-1.5"></i>Target 30 Juz
+                </button>
+            </nav>
+
+            <!-- Kontrol Suara & Reset -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="sound-btn" title="Aktifkan/Matikan Efek Suara Robot" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-cyan-400 hover:border-cyan-400 transition-all">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+                <button onclick="openResetModal()" title="Reset Progres" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-rose-400 hover:border-rose-400 transition-all">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-8 space-y-6">
+
+        <!-- BAGIAN ATAS: Asisten Robotik & Statistik Utama -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            <!-- Kartu Maskot Robotik Al-Qur'an (5 Kolom) -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between">
+                <!-- Efek Garis Scanline -->
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-400/5 to-transparent h-12 w-full animate-scanline pointer-events-none"></div>
+
+                <div class="flex justify-between items-start z-10">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-cyber tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> CORE ONLINE
+                    </span>
+                    <span class="text-xs font-cyber text-slate-400" id="robot-level">LVL. 1 MUTQIN</span>
+                </div>
+
+                <!-- Ilustrasi SVG Robotik & Hologram Al-Qur'an -->
+                <div class="my-4 flex flex-col items-center justify-center relative">
+                    <div class="w-48 h-48 sm:w-52 sm:h-52 animate-float relative flex items-center justify-center">
+                        <svg viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_0_15px_rgba(0,240,255,0.25)]">
+                            <!-- Cincin Hologram Berputar -->
+                            <circle cx="120" cy="120" r="105" fill="none" stroke="#00F0FF" stroke-width="1.5" stroke-opacity="0.3" class="holo-ring" />
+                            <circle cx="120" cy="120" r="92" fill="none" stroke="#10B981" stroke-width="2" stroke-opacity="0.4" class="holo-ring-reverse" />
+                            
+                            <!-- Cahaya Latar Belakang -->
+                            <defs>
+                                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.3"/>
+                                    <stop offset="100%" stop-color="#060B19" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#334155"/>
+                                    <stop offset="50%" stop-color="#1E293B"/>
+                                    <stop offset="100%" stop-color="#0F172A"/>
+                                </linearGradient>
+                            </defs>
+                            <circle cx="120" cy="120" r="80" fill="url(#coreGlow)" />
+
+                            <!-- Antena Robot -->
+                            <line x1="120" y1="35" x2="120" y2="52" stroke="#00F0FF" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="120" cy="30" r="5" fill="#10B981" class="animate-pulse"/>
+
+                            <!-- Telinga / Sensor Samping -->
+                            <rect x="62" y="75" width="10" height="28" rx="4" fill="#00F0FF" opacity="0.8"/>
+                            <rect x="168" y="75" width="10" height="28" rx="4" fill="#00F0FF" opacity="0.8"/>
+
+                            <!-- Kepala Robot Futuristik -->
+                            <rect x="72" y="52" width="96" height="68" rx="22" fill="url(#metalGrad)" stroke="#00F0FF" stroke-width="2.5"/>
+                            
+                            <!-- Visor Wajah -->
+                            <rect x="82" y="65" width="76" height="40" rx="12" fill="#060B19" stroke="#1E293B" stroke-width="1.5"/>
+                            
+                            <!-- Mata Digital (Berkedip) -->
+                            <g class="robot-eye">
+                                <circle cx="102" cy="85" r="8" fill="#00F0FF"/>
+                                <circle cx="104" cy="83" r="2.5" fill="#FFFFFF"/>
+                                <circle cx="138" cy="85" r="8" fill="#00F0FF"/>
+                                <circle cx="140" cy="83" r="2.5" fill="#FFFFFF"/>
+                            </g>
+
+                            <!-- Garis Mulut / Equalizer Suara -->
+                            <path id="robot-mouth" d="M 108 97 Q 120 103 132 97" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Badan Robot Melayang -->
+                            <path d="M 85 126 L 155 126 L 145 172 C 143 178 137 182 130 182 L 110 182 C 103 182 97 178 95 172 Z" fill="url(#metalGrad)" stroke="#38BDF8" stroke-width="2"/>
+                            
+                            <!-- Inti Energi Dada -->
+                            <polygon points="120,136 132,148 120,160 108,148" fill="#060B19" stroke="#F59E0B" stroke-width="2"/>
+                            <circle cx="120" cy="148" r="4" fill="#F59E0B" class="animate-ping"/>
+
+                            <!-- Mushaf Al-Qur'an Hologram Melayang di Depan Robot -->
+                            <g transform="translate(75, 165)">
+                                <!-- Halaman Kiri -->
+                                <path d="M 45 12 Q 22 4 2 12 L 2 42 Q 22 34 45 42 Z" fill="rgba(16, 185, 129, 0.25)" stroke="#10B981" stroke-width="2"/>
+                                <!-- Halaman Kanan -->
+                                <path d="M 45 12 Q 68 4 88 12 L 88 42 Q 68 34 45 42 Z" fill="rgba(0, 240, 255, 0.25)" stroke="#00F0FF" stroke-width="2"/>
+                                <!-- Garis Teks Hologram -->
+                                <line x1="12" y1="20" x2="36" y2="18" stroke="#A7F3D0" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="12" y1="27" x2="36" y2="25" stroke="#A7F3D0" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="54" y1="18" x2="78" y2="20" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round"/>
+                                <line x1="54" y1="25" x2="78" y2="27" stroke="#BAE6FD" stroke-width="1.5" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Dialog Asisten Robot -->
+                <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-3.5 relative z-10">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-cyber text-cyan-400"><i class="fa-solid fa-terminal mr-1"></i>PESAN SISTEM:</span>
+                        <button onclick="robotSpeak()" class="text-[11px] text-emerald-400 hover:underline">Motivasi Baru <i class="fa-solid fa-rotate ml-0.5"></i></button>
+                    </div>
+                    <p id="robot-message" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        "Assalamu'alaikum, Hafizh! Sistem siap memindai hafalan 30 Juz Anda. Mari jaga ketahanan memori Al-Qur'an hari ini!"
+                    </p>
+                </div>
+            </div>
+
+            <!-- Panel Statistik & Analitik (7 Kolom) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-6">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="font-cyber text-base sm:text-lg font-bold text-white tracking-wide">STATUS INTEGRITAS HAFALAN</h2>
+                            <p class="text-xs text-slate-400">Pemantauan otomatis kekuatan muraja'ah 30 Juz</p>
+                        </div>
+                        <span id="overall-percentage" class="font-cyber text-2xl sm:text-3xl font-black text-cyan-400">0%</span>
+                    </div>
+
+                    <!-- Progress Bar Utama -->
+                    <div class="w-full h-4 bg-slate-900 rounded-full p-0.5 border border-slate-700 overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-amber-400 transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 4 Kartu Metrik -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="bg-slate-900/80 border border-emerald-500/30 rounded-xl p-3.5 text-center">
+                        <div class="text-emerald-400 text-lg mb-1"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div id="stat-mutqin" class="font-cyber text-xl sm:text-2xl font-bold text-white">0</div>
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Juz Mutqin</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-3.5 text-center">
+                        <div class="text-amber-400 text-lg mb-1"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div id="stat-murajaah" class="font-cyber text-xl sm:text-2xl font-bold text-white">0</div>
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Perlu Ulang</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 text-center">
+                        <div class="text-slate-400 text-lg mb-1"><i class="fa-solid fa-lock"></i></div>
+                        <div id="stat-belum" class="font-cyber text-xl sm:text-2xl font-bold text-white">30</div>
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Belum Setor</div>
+                    </div>
+                    <div class="bg-slate-900/80 border border-cyan-500/30 rounded-xl p-3.5 text-center">
+                        <div class="text-cyan-400 text-lg mb-1"><i class="fa-solid fa-fire"></i></div>
+                        <div id="stat-streak" class="font-cyber text-xl sm:text-2xl font-bold text-white">1 <span class="text-xs font-normal">Hari</span></div>
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider mt-0.5">Streak Aktif</div>
+                    </div>
+                </div>
+
+                <!-- Rekomendasi Juz Prioritas dari Robot -->
+                <div class="bg-gradient-to-r from-cyan-950/60 to-emerald-950/60 border border-cyan-500/30 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shrink-0">
+                            <i class="fa-solid fa-crosshairs text-lg"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-cyber text-cyan-400 uppercase">Rekomendasi Prioritas AI</div>
+                            <div id="priority-juz-text" class="text-sm font-semibold text-white">Mulai muraja'ah dari Juz 30 (Juz 'Amma)</div>
+                        </div>
+                    </div>
+                    <button onclick="openPriorityJuz()" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-cyber font-bold text-xs tracking-wider transition-all shadow-lg shadow-cyan-500/25 shrink-0">
+                        EKSEKUSI <i class="fa-solid fa-bolt ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: DASHBOARD MATRIX 30 JUZ -->
+        <section id="view-dashboard" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 glass-panel p-4 rounded-2xl">
+                <div>
+                    <h3 class="font-cyber text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-cubes text-cyan-400"></i> MATRIKS MEMORI 30 JUZ
+                    </h3>
+                    <p class="text-xs text-slate-400">Klik pada modul Juz untuk memperbarui status muraja'ah & membaca ayat</p>
+                </div>
+
+                <!-- Filter Status -->
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="filterJuz('all')" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">Semua (30)</button>
+                    <button onclick="filterJuz('mutqin')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-emerald-400">Mutqin</button>
+                    <button onclick="filterJuz('murajaah')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-amber-400">Perlu Ulang</button>
+                    <button onclick="filterJuz('belum')" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">Belum</button>
+                </div>
+            </div>
+
+            <!-- Grid 30 Juz -->
+            <div id="juz-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Di-render otomatis melalui JavaScript -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: SIMULASI UJI HAFALAN (SAMBUNG AYAT AI) -->
+        <section id="view-quiz" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 max-w-3xl mx-auto border border-cyan-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+                    <div>
+                        <span class="text-xs font-cyber text-emerald-400 tracking-wider">MODUL DIAGNOSTIK HAFALAN</span>
+                        <h3 class="font-cyber text-xl font-bold text-white mt-0.5">UJI SAMBUNG AYAT OTOMATIS</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="quiz-juz-select" class="bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-cyan-400">
+                            <!-- Opsi Juz 1 - 30 -->
+                        </select>
+                        <button onclick="generateQuiz()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-cyber font-bold text-xs tracking-wider hover:opacity-90 transition-all">
+                            <i class="fa-solid fa-shuffle mr-1"></i> ACAK AYAT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Soal Ayat -->
+                <div id="quiz-container" class="space-y-6">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-6 text-center relative">
+                        <div id="quiz-badge" class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-cyber mb-4">
+                            SIAP MEMINDAI AYAT
+                        </div>
+                        
+                        <div id="quiz-loading" class="hidden py-8">
+                            <i class="fa-solid fa-circle-notch fa-spin text-3xl text-cyan-400 mb-2"></i>
+                            <p class="text-xs font-cyber text-slate-400">MENGUNDUH DATA DARI SERVER AL-QUR'AN...</p>
+                        </div>
+
+                        <div id="quiz-content">
+                            <p id="quiz-prompt-ayah" dir="rtl" class="font-arabic text-2xl sm:text-4xl text-white arabic-glow my-4">
+                                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                            </p>
+                            <p id="quiz-prompt-info" class="text-xs text-slate-400 mt-2">
+                                Pilih Juz di atas lalu klik "ACAK AYAT" untuk memulai tes sambung ayat.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Jawaban Lanjutan Ayat (Tersembunyi sampai tombol dibuka) -->
+                    <div id="quiz-answer-box" class="hidden bg-emerald-950/30 border border-emerald-500/40 rounded-2xl p-6 text-center transition-all">
+                        <span class="text-[11px] font-cyber text-emerald-400 uppercase tracking-widest">AYAT SELANJUTNYA (KUNCI JAWABAN):</span>
+                        <p id="quiz-next-ayah" dir="rtl" class="font-arabic text-2xl sm:text-3xl text-emerald-300 arabic-glow my-3"></p>
+                        <p id="quiz-next-translation" class="text-xs sm:text-sm text-slate-300 italic mt-2"></p>
+                    </div>
+
+                    <!-- Tombol Kontrol Kuis -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="revealAnswer()" id="btn-reveal" disabled class="px-5 py-2.5 rounded-xl bg-slate-800 text-slate-400 font-cyber text-xs font-bold tracking-wider border border-slate-700 disabled:opacity-50 transition-all">
+                            <i class="fa-solid fa-eye mr-1.5"></i> BUKA LANJUTAN AYAT
+                        </button>
+                        <button onclick="markQuizResult(true)" id="btn-pass" disabled class="px-5 py-2.5 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 font-cyber text-xs font-bold tracking-wider disabled:opacity-40 hover:bg-emerald-600/30 transition-all">
+                            <i class="fa-solid fa-check mr-1.5"></i> LANCAR (MUTQIN)
+                        </button>
+                        <button onclick="markQuizResult(false)" id="btn-fail" disabled class="px-5 py-2.5 rounded-xl bg-amber-600/20 text-amber-400 border border-amber-500/40 font-cyber text-xs font-bold tracking-wider disabled:opacity-40 hover:bg-amber-600/30 transition-all">
+                            <i class="fa-solid fa-rotate-right mr-1.5"></i> PERLU DIULANG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: GENERATOR JADWAL TARGET 30 JUZ -->
+        <section id="view-schedule" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-6">
+                    <div>
+                        <span class="text-xs font-cyber text-cyan-400">ALGORITMA PENJADWALAN KHATAM</span>
+                        <h3 class="font-cyber text-xl font-bold text-white">KALKULATOR TARGET MURAJA'AH 30 JUZ</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="text-xs text-slate-300">Target Khatam dalam:</label>
+                        <select id="target-days" onchange="generateSchedule()" class="bg-slate-900 border border-cyan-500/40 text-cyan-300 font-cyber text-xs rounded-xl px-3 py-2 focus:outline-none">
+                            <option value="30">30 Hari (1 Juz / Hari)</option>
+                            <option value="15">15 Hari (2 Juz / Hari)</option>
+                            <option value="10">10 Hari (3 Juz / Hari)</option>
+                            <option value="60">60 Hari (0.5 Juz / Hari)</option>
+                            <option value="7">7 Hari (Fami Bisyauqin)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="schedule-summary" class="mb-4 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs sm:text-sm text-slate-300 flex items-center gap-3">
+                    <i class="fa-solid fa-robot text-cyan-400 text-lg"></i>
+                    <span id="schedule-summary-text">Menghitung pembagian beban muraja'ah harian...</span>
+                </div>
+
+                <div id="schedule-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[450px] overflow-y-auto pr-1">
+                    <!-- Jadwal harian di-render di sini -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DETAIL & PEMBARUAN JUZ -->
+    <div id="juz-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl max-w-lg w-full p-6 border border-cyan-500/40 shadow-2xl transform transition-all">
+            <div class="flex items-start justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span id="modal-juz-badge" class="text-[11px] font-cyber px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">MODUL JUZ</span>
+                    <h3 id="modal-juz-title" class="font-cyber text-xl font-bold text-white mt-1">Juz 30</h3>
+                    <p id="modal-juz-surah" class="text-xs text-slate-400 mt-0.5">An-Naba' 1 - An-Nas 6</p>
+                </div>
+                <button onclick="closeJuzModal()" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="py-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-cyber text-slate-400 mb-2">PILIH STATUS MEMORI:</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button onclick="updateJuzStatus('mutqin')" class="p-3 rounded-xl bg-emerald-950/50 border border-emerald-500/40 hover:bg-emerald-500/20 text-center transition-all group">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 text-lg mb-1 block group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold text-emerald-300 block">MUTQIN</span>
+                            <span class="text-[10px] text-slate-400">Sangat Lancar</span>
+                        </button>
+                        <button onclick="updateJuzStatus('murajaah')" class="p-3 rounded-xl bg-amber-950/50 border border-amber-500/40 hover:bg-amber-500/20 text-center transition-all group">
+                            <i class="fa-solid fa-rotate text-amber-400 text-lg mb-1 block group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold text-amber-300 block">ULANG</span>
+                            <span class="text-[10px] text-slate-400">Agak Ragu</span>
+                        </button>
+                        <button onclick="updateJuzStatus('belum')" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:bg-slate-800 text-center transition-all group">
+                            <i class="fa-solid fa-lock text-slate-400 text-lg mb-1 block group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs font-bold text-slate-300 block">BELUM</span>
+                            <span class="text-[10px] text-slate-500">Reset Status</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Catatan Ayat Sulit (Mutasyabihat) -->
+                <div>
+                    <label class="block text-xs font-cyber text-slate-400 mb-1.5">CATATAN AYAT MUTASYABIHAT / SULIT:</label>
+                    <textarea id="modal-juz-note" rows="2" placeholder="Contoh: Perhatikan kemiripan ayat di Surah Al-Infithar..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-cyan-400"></textarea>
+                </div>
+
+                <!-- Info Terakhir Muraja'ah -->
+                <div class="flex items-center justify-between text-xs text-slate-400 bg-slate-900/70 px-3 py-2 rounded-lg">
+                    <span>Terakhir dipindai:</span>
+                    <span id="modal-last-review" class="font-mono text-cyan-400">Belum pernah</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t border-slate-800 pt-4">
+                <button onclick="jumpToQuizFromModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-cyber font-semibold transition-all">
+                    <i class="fa-solid fa-brain mr-1"></i> UJI JUZ INI
+                </button>
+                <button onclick="saveNoteAndClose()" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-cyber font-bold transition-all">
+                    SIMPAN DATA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI RESET (Pengganti confirm()) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="glass-panel rounded-2xl max-w-sm w-full p-6 border border-rose-500/40 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="font-cyber text-lg font-bold text-white">RESET MEMORI SISTEM?</h4>
+            <p class="text-xs text-slate-400 mt-2 mb-5">Semua progres status 30 Juz dan catatan muraja'ah Anda akan dikembalikan ke pengaturan awal.</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-cyber">BATAL</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-cyber font-bold">YA, RESET</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-4 px-4 text-center text-xs text-slate-500 mt-8">
+        <p>Q-BOT 30 &bull; Sistem Pendamping Muraja'ah Al-Qur'an 30 Juz &bull; Data Ayat oleh Al-Qur'an Cloud API</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // DATA REFERENSI 30 JUZ AL-QUR'AN
+        // ==========================================
+        const JUZ_METADATA = [
+            { juz: 1, name: "Alif Lam Mim", range: "Al-Fatihah 1 - Al-Baqarah 141" },
+            { juz: 2, name: "Sayaqul", range: "Al-Baqarah 142 - Al-Baqarah 252" },
+            { juz: 3, name: "Tilkar Rusul", range: "Al-Baqarah 253 - Ali 'Imran 92" },
+            { juz: 4, name: "Lan Tanalu", range: "Ali 'Imran 93 - An-Nisa' 23" },
+            { juz: 5, name: "Wal Muhshanat", range: "An-Nisa' 24 - An-Nisa' 147" },
+            { juz: 6, name: "La Yuhibbullah", range: "An-Nisa' 148 - Al-Ma'idah 81" },
+            { juz: 7, name: "Wa Idza Sami'u", range: "Al-Ma'idah 82 - Al-An'am 110" },
+            { juz: 8, name: "Wa Lau Annana", range: "Al-An'am 111 - Al-A'raf 87" },
+            { juz: 9, name: "Qalal Mala'u", range: "Al-A'raf 88 - Al-Anfal 40" },
+            { juz: 10, name: "Wa'lamu", range: "Al-Anfal 41 - At-Taubah 92" },
+            { juz: 11, name: "Ya'tadzirun", range: "At-Taubah 93 - Hud 5" },
+            { juz: 12, name: "Wa Ma Min Dabbah", range: "Hud 6 - Yusuf 52" },
+            { juz: 13, name: "Wa Ma Ubarri'u", range: "Yusuf 53 - Ibrahim 52" },
+            { juz: 14, name: "Rubama", range: "Al-Hijr 1 - An-Nahl 128" },
+            { juz: 15, name: "Subhanalladzi", range: "Al-Isra' 1 - Al-Kahf 74" },
+            { juz: 16, name: "Qala Alam", range: "Al-Kahf 75 - Taha 135" },
+            { juz: 17, name: "Iqtaraba", range: "Al-Anbiya' 1 - Al-Hajj 78" },
+            { juz: 18, name: "Qad Aflaha", range: "Al-Mu'minun 1 - Al-Furqan 20" },
+            { juz: 19, name: "Wa Qalalladzina", range: "Al-Furqan 21 - An-Naml 55" },
+            { juz: 20, name: "Amman Khalaqa", range: "An-Naml 56 - Al-'Ankabut 45" },
+            { juz: 21, name: "Utlu Ma Uhiya", range: "Al-'Ankabut 46 - Al-Ahzab 30" },
+            { juz: 22, name: "Wa Man Yaqnut", range: "Al-Ahzab 31 - Yasin 27" },
+            { juz: 23, name: "Wa Mali", range: "Yasin 28 - Az-Zumar 31" },
+            { juz: 24, name: "Faman Azhlamu", range: "Az-Zumar 32 - Fussilat 46" },
+            { juz: 25, name: "Ilaihi Yuraddu", range: "Fussilat 47 - Al-Jasiyah 37" },
+            { juz: 26, name: "Ha Mim", range: "Al-Ahqaf 1 - Az-Zariyat 30" },
+            { juz: 27, name: "Qala Fama Khatbukum", range: "Az-Zariyat 31 - Al-Hadid 29" },
+            { juz: 28, name: "Qad Sami'allah", range: "Al-Mujadilah 1 - At-Tahrim 12" },
+            { juz: 29, name: "Tabarakalladzi", range: "Al-Mulk 1 - Al-Mursalat 50" },
+            { juz: 30, name: "'Amma Yatasa'alun", range: "An-Naba' 1 - An-Nas 6" }
+        ];
+
+        const ROBOT_QUOTES = [
+            "Sebaik-baik kalian adalah orang yang mempelajari Al-Qur'an dan mengajarkannya. (HR. Bukhari)",
+            "Analisis memori menunjukkan: Mengulang 1 juz per hari menjaga kestabilan hafalan hingga 98.4%!",
+            "Jangan berkecil hati jika ada ayat yang terlupa. Setiap pengulangan adalah pahala berlipat ganda.",
+            "Hafalan Al-Qur'an lebih cepat lepas daripada unta yang terikat. Mari ikat kembali dengan muraja'ah!",
+            "Status Energi Rohani optimal. Waktu terbaik untuk muraja'ah adalah setelah Subuh dan sebelum tidur."
+        ];
+
+        // ==========================================
+        // STATE MANAGEMENT & LOCAL STORAGE
+        // ==========================================
+        let appState = {
+            juzData: [],
+            soundEnabled: true,
+            streak: 1,
+            lastActiveDate: new Date().toDateString()
+        };
+
+        let currentFilter = 'all';
+        let selectedJuzNumber = null;
+        let currentQuizData = null;
+
+        function initApp() {
+            const saved = localStorage.getItem('qbot30_state');
+            if (saved) {
+                try {
+                    appState = JSON.parse(saved);
+                    checkStreak();
+                } catch (e) {
+                    resetDefaultData();
+                }
+            } else {
+                resetDefaultData();
+            }
+
+            populateQuizSelect();
+            renderAll();
+            generateSchedule();
+        }
+
+        function resetDefaultData() {
+            appState.juzData = JUZ_METADATA.map(item => ({
+                ...item,
+                status: 'belum', // 'mutqin', 'murajaah', 'belum'
+                note: '',
+                lastReview: null
+            }));
+            appState.streak = 1;
+            appState.lastActiveDate = new Date().toDateString();
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem('qbot30_state', JSON.stringify(appState));
+        }
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            if (appState.lastActiveDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                if (appState.lastActiveDate === yesterday.toDateString()) {
+                    appState.streak += 1;
+                } else {
+                    appState.streak = 1;
+                }
+                appState.lastActiveDate = today;
+                saveState();
+            }
+        }
+
+        // ==========================================
+        // AUDIO SINTETIS ROBOTIK (TONE.JS)
+        // ==========================================
+        function playCyberSound(type = 'click') {
+            if (!appState.soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }
+                }).toDestination();
+                synth.volume.value = -14;
+
+                if (type === 'click') {
+                    synth.triggerAttackRelease('C6', '32n');
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease('E5', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('A5', '16n'), 90);
+                } else if (type === 'warn') {
+                    synth.triggerAttackRelease('A4', '16n');
+                    setTimeout(() => synth.triggerAttackRelease('F4', '16n'), 100);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.className = appState.soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-slate-500';
+            saveState();
+            if (appState.soundEnabled) playCyberSound('click');
+            showToast(appState.soundEnabled ? 'Efek suara robot aktif' : 'Efek suara dimatikan', 'info');
+        }
+
+        // ==========================================
+        // RENDERING DASHBOARD & STATISTIK
+        // ==========================================
+        function renderAll() {
+            renderStats();
+            renderJuzGrid();
+        }
+
+        function renderStats() {
+            const mutqinCount = appState.juzData.filter(j => j.status === 'mutqin').length;
+            const murajaahCount = appState.juzData.filter(j => j.status === 'murajaah').length;
+            const belumCount = appState.juzData.filter(j => j.status === 'belum').length;
+
+            // Mutqin bernilai 100%, Perlu Ulang bernilai 50%
+            const score = ((mutqinCount * 1) + (murajaahCount * 0.5)) / 30 * 100;
+            const percentage = Math.round(score);
+
+            document.getElementById('overall-percentage').innerText = `${percentage}%`;
+            document.getElementById('overall-progress-bar').style.width = `${percentage}%`;
+
+            document.getElementById('stat-mutqin').innerText = mutqinCount;
+            document.getElementById('stat-murajaah').innerText = murajaahCount;
+            document.getElementById('stat-belum').innerText = belumCount;
+            document.getElementById('stat-streak').innerHTML = `${appState.streak} <span class="text-xs font-normal">Hari</span>`;
+
+            // Update Level Robot
+            let levelText = 'LVL. 1 PEMULA';
+            if (mutqinCount >= 30) levelText = 'LVL. MAX AL-HAFIZH';
+            else if (mutqinCount >= 20) levelText = 'LVL. 4 MUTQIN ELITE';
+            else if (mutqinCount >= 10) levelText = 'LVL. 3 PENJAGA WAHYU';
+            else if (mutqinCount >= 3) levelText = 'LVL. 2 PERINTIS';
+            document.getElementById('robot-level').innerText = levelText;
+
+            // Tentukan Rekomendasi Prioritas AI
+            const priorityBox = document.getElementById('priority-juz-text');
+            const needRepeat = appState.juzData.find(j => j.status === 'murajaah');
+            const notStarted = [...appState.juzData].reverse().find(j => j.status === 'belum'); // Mulai dari Juz 30 mundur
+
+            if (needRepeat) {
+                priorityBox.innerText = `Segera ulangi Juz ${needRepeat.juz} (${needRepeat.name}) agar kembali Mutqin!`;
+                priorityBox.dataset.targetJuz = needRepeat.juz;
+            } else if (notStarted) {
+                priorityBox.innerText = `Pindai & setorkan Juz ${notStarted.juz} (${notStarted.name})`;
+                priorityBox.dataset.targetJuz = notStarted.juz;
+            } else {
+                priorityBox.innerText = `MasyaAllah! Seluruh 30 Juz Mutqin. Lakukan uji sambung ayat acak!`;
+                priorityBox.dataset.targetJuz = 30;
+            }
+        }
+
+        function renderJuzGrid() {
+            const grid = document.getElementById('juz-grid');
+            grid.innerHTML = '';
+
+            const filtered = appState.juzData.filter(item => {
+                if (currentFilter === 'all') return true;
+                return item.status === currentFilter;
+            });
+
+            filtered.forEach(item => {
+                let borderClass = 'border-slate-800 hover:border-cyan-500/50';
+                let bgClass = 'bg-slate-900/60';
+                let badgeHtml = '<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">BELUM</span>';
+                let glowDot = 'bg-slate-600';
+
+                if (item.status === 'mutqin') {
+                    borderClass = 'border-emerald-500/50 hover:border-emerald-400';
+                    bgClass = 'bg-emerald-950/25';
+                    badgeHtml = '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">MUTQIN</span>';
+                    glowDot = 'bg-emerald-400 shadow-[0_0_8px_#34D399]';
+                } else if (item.status === 'murajaah') {
+                    borderClass = 'border-amber-500/50 hover:border-amber-400';
+                    bgClass = 'bg-amber-950/25';
+                    badgeHtml = '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">ULANG</span>';
+                    glowDot = 'bg-amber-400 shadow-[0_0_8px_#FBBF24] animate-pulse';
+                }
+
+                const card = document.createElement('div');
+                card.onclick = () => openJuzModal(item.juz);
+                card.className = `cursor-pointer rounded-xl p-3.5 border ${borderClass} ${bgClass} transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative group`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-cyber text-sm font-bold text-white group-hover:text-cyan-300 transition-colors">JUZ ${item.juz}</span>
+                        <span class="w-2.5 h-2.5 rounded-full ${glowDot}"></span>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-xs font-semibold text-slate-200 truncate">${item.name}</div>
+                        <div class="text-[10px] text-slate-400 truncate mt-0.5">${item.range}</div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
+                        ${badgeHtml}
+                        ${item.note ? '<i class="fa-solid fa-note-sticky text-cyan-400 text-xs" title="Ada catatan"></i>' : '<i class="fa-solid fa-chevron-right text-slate-600 text-[10px] group-hover:text-cyan-400"></i>'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterJuz(status) {
+            playCyberSound('click');
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+                btn.classList.add('bg-slate-900', 'text-slate-400', 'border-slate-800');
+            });
+            event.target.classList.remove('bg-slate-900', 'text-slate-400', 'border-slate-800');
+            event.target.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border-cyan-500/40');
+            renderJuzGrid();
+        }
+
+        // ==========================================
+        // INTERAKSI MODAL JUZ
+        // ==========================================
+        function openJuzModal(juzNum) {
+            playCyberSound('click');
+            selectedJuzNumber = juzNum;
+            const data = appState.juzData.find(j => j.juz === juzNum);
+            if (!data) return;
+
+            document.getElementById('modal-juz-badge').innerText = `MODUL MEMORI #${data.juz.toString().padStart(2, '0')}`;
+            document.getElementById('modal-juz-title').innerText = `Juz ${data.juz} — ${data.name}`;
+            document.getElementById('modal-juz-surah').innerText = data.range;
+            document.getElementById('modal-juz-note').value = data.note || '';
+            document.getElementById('modal-last-review').innerText = data.lastReview || 'Belum pernah dipindai';
+
+            const modal = document.getElementById('juz-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJuzModal() {
+            const modal = document.getElementById('juz-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateJuzStatus(newStatus) {
+            const data = appState.juzData.find(j => j.juz === selectedJuzNumber);
+            if (!data) return;
+
+            data.status = newStatus;
+            const now = new Date();
+            data.lastReview = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            data.note = document.getElementById('modal-juz-note').value.trim();
+
+            saveState();
+            renderAll();
+            closeJuzModal();
+
+            if (newStatus === 'mutqin') {
+                playCyberSound('success');
+                showToast(`Juz ${data.juz} berhasil dikunci sebagai MUTQIN!`, 'success');
+                updateRobotDialog(`Luar biasa! Memori Juz ${data.juz} (${data.name}) tercatat sangat kuat di dalam sistem.`);
+            } else if (newStatus === 'murajaah') {
+                playCyberSound('warn');
+                showToast(`Juz ${data.juz} ditandai untuk diulang kembali.`, 'warn');
+                updateRobotDialog(`Juz ${data.juz} masuk ke daftar prioritas ulang. Mari perkuat bagian yang masih ragu!`);
+            } else {
+                playCyberSound('click');
+                showToast(`Status Juz ${data.juz} direset.`, 'info');
+            }
+        }
+
+        function saveNoteAndClose() {
+            const data = appState.juzData.find(j => j.juz === selectedJuzNumber);
+            if (data) {
+                data.note = document.getElementById('modal-juz-note').value.trim();
+                saveState();
+                renderJuzGrid();
+                playCyberSound('click');
+                showToast('Catatan muraja\'ah disimpan.', 'success');
+            }
+            closeJuzModal();
+        }
+
+        function openPriorityJuz() {
+            const target = parseInt(document.getElementById('priority-juz-text').dataset.targetJuz || 30);
+            openJuzModal(target);
+        }
+
+        function jumpToQuizFromModal() {
+            const juz = selectedJuzNumber;
+            closeJuzModal();
+            switchTab('quiz');
+            document.getElementById('quiz-juz-select').value = juz;
+            generateQuiz();
+        }
+
+        // ==========================================
+        // NAVIGASI TAB & DIALOG ROBOT
+        // ==========================================
+        function switchTab(tabName) {
+            playCyberSound('click');
+            ['dashboard', 'quiz', 'schedule'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+                btn.classList.add('text-slate-400');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-cyan-500/20', 'text-cyan-300', 'border', 'border-cyan-500/40');
+        }
+
+        function robotSpeak() {
+            playCyberSound('click');
+            const randomQuote = ROBOT_QUOTES[Math.floor(Math.random() * ROBOT_QUOTES.length)];
+            updateRobotDialog(randomQuote);
+        }
+
+        function updateRobotDialog(text) {
+            const msgEl = document.getElementById('robot-message');
+            msgEl.style.opacity = 0;
+            setTimeout(() => {
+                msgEl.innerText = `"${text}"`;
+                msgEl.style.opacity = 1;
+            }, 150);
+        }
+
+        // ==========================================
+        // MODUL UJI HAFALAN (API AL-QUR'AN CLOUD)
+        // ==========================================
+        function populateQuizSelect() {
+            const select = document.getElementById('quiz-juz-select');
+            JUZ_METADATA.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.juz;
+                opt.innerText = `Juz ${item.juz} - ${item.name}`;
+                if (item.juz === 30) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        async function generateQuiz() {
+            playCyberSound('click');
+            const juzNum = document.getElementById('quiz-juz-select').value;
+            const loadingEl = document.getElementById('quiz-loading');
+            const contentEl = document.getElementById('quiz-content');
+            const answerBox = document.getElementById('quiz-answer-box');
+
+            loadingEl.classList.remove('hidden');
+            contentEl.classList.add('hidden');
+            answerBox.classList.add('hidden');
+            toggleQuizButtons(false);
+
+            try {
+                // Mengambil teks Arab & Terjemahan Indonesia untuk Juz yang dipilih
+                const [arRes, idRes] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/juz/${juzNum}/quran-uthmani`),
+                    fetch(`https://api.alquran.cloud/v1/juz/${juzNum}/id.indonesian`)
+                ]);
+
+                const arJson = await arRes.json();
+                const idJson = await idRes.json();
+
+                const ayahsAr = arJson.data.ayahs;
+                const ayahsId = idJson.data.ayahs;
+
+                // Pilih indeks acak (sisakan minimal 1 ayat setelahnya untuk sambung ayat)
+                const randomIndex = Math.floor(Math.random() * (ayahsAr.length - 2));
+                const promptAyah = ayahsAr[randomIndex];
+                const nextAyah = ayahsAr[randomIndex + 1];
+                const nextTrans = ayahsId[randomIndex + 1];
+
+                currentQuizData = {
+                    juz: parseInt(juzNum),
+                    prompt: promptAyah,
+                    next: nextAyah,
+                    translation: nextTrans.text
+                };
+
+                document.getElementById('quiz-badge').innerText = `JUZ ${juzNum} • QS. ${promptAyah.surah.englishName} : AYAT ${promptAyah.numberInSurah}`;
+                document.getElementById('quiz-prompt-ayah').innerText = promptAyah.text;
+                document.getElementById('quiz-prompt-info').innerText = `Bacakan kelanjutan ayat setelah ayat di atas, lalu periksa kunci jawaban!`;
+
+                document.getElementById('quiz-next-ayah').innerText = nextAyah.text;
+                document.getElementById('quiz-next-translation').innerText = `"${nextTrans.text}" (QS. ${nextAyah.surah.englishName}: ${nextAyah.numberInSurah})`;
+
+                loadingEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                document.getElementById('btn-reveal').disabled = false;
+
+            } catch (error) {
+                loadingEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+                document.getElementById('quiz-prompt-ayah').innerText = "Gagal terhubung ke satelit data Al-Qur'an.";
+                document.getElementById('quiz-prompt-info').innerText = "Pastikan koneksi internet aktif lalu coba tekan Acak Ayat kembali.";
+                showToast('Koneksi API terganggu. Coba lagi.', 'warn');
+            }
+        }
+
+        function revealAnswer() {
+            playCyberSound('click');
+            document.getElementById('quiz-answer-box').classList.remove('hidden');
+            document.getElementById('btn-pass').disabled = false;
+            document.getElementById('btn-fail').disabled = false;
+        }
+
+        function toggleQuizButtons(enabled) {
+            document.getElementById('btn-reveal').disabled = !enabled;
+            document.getElementById('btn-pass').disabled = !enabled;
+            document.getElementById('btn-fail').disabled = !enabled;
+        }
+
+        function markQuizResult(isSuccess) {
+            if (!currentQuizData) return;
+            const juzObj = appState.juzData.find(j => j.juz === currentQuizData.juz);
+            if (juzObj) {
+                juzObj.status = isSuccess ? 'mutqin' : 'murajaah';
+                juzObj.lastReview = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                saveState();
+                renderAll();
+            }
+
+            if (isSuccess) {
+                playCyberSound('success');
+                showToast(`Hebat! Juz ${currentQuizData.juz} diperbarui menjadi MUTQIN.`, 'success');
+                updateRobotDialog(`Akurasi sambung ayat Juz ${currentQuizData.juz} terverifikasi! Lanjutkan ke ayat berikutnya.`);
+            } else {
+                playCyberSound('warn');
+                showToast(`Juz ${currentQuizData.juz} ditandai PERLU DIULANG.`, 'warn');
+                updateRobotDialog(`Tidak masalah! Sistem telah menandai Juz ${currentQuizData.juz} agar Anda mengulanginya nanti.`);
+            }
+            generateQuiz();
+        }
+
+        // ==========================================
+        // GENERATOR TARGET JADWAL 30 JUZ
+        // ==========================================
+        function generateSchedule() {
+            const days = parseInt(document.getElementById('target-days').value);
+            const listEl = document.getElementById('schedule-list');
+            const summaryEl = document.getElementById('schedule-summary-text');
+            listEl.innerHTML = '';
+
+            const juzPerDay = (30 / days).toFixed(1).replace('.0', '');
+            summaryEl.innerHTML = `Target khatam dalam <strong class="text-cyan-400">${days} Hari</strong> memerlukan konsistensi sekitar <strong class="text-emerald-400">${juzPerDay} Juz per hari</strong>.`;
+
+            for (let day = 1; day <= days; day++) {
+                const startJuz = Math.floor(((day - 1) * 30) / days) + 1;
+                const endJuz = Math.floor((day * 30) / days);
+
+                let targetLabel = '';
+                if (startJuz === endJuz) {
+                    const info = JUZ_METADATA[startJuz - 1];
+                    targetLabel = `Juz ${startJuz} (${info.name})`;
+                } else if (endJuz > startJuz) {
+                    targetLabel = `Juz ${startJuz} s/d Juz ${endJuz}`;
+                } else {
+                    const halfJuz = Math.ceil((day * 30) / days);
+                    const part = day % 2 === 1 ? 'Paruh Awal (Halaman 1-10)' : 'Paruh Akhir (Halaman 11-20)';
+                    targetLabel = `Juz ${halfJuz} — ${part}`;
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 rounded-xl p-3.5 flex items-center justify-between transition-all';
+                card.innerHTML = `
+                    <div>
+                        <span class="text-[10px] font-cyber text-cyan-400 uppercase">HARI KE-${day}</span>
+                        <div class="text-xs sm:text-sm font-semibold text-white mt-0.5">${targetLabel}</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-emerald-400 text-xs font-cyber">
+                        ${day}
+                    </div>
+                `;
+                listEl.appendChild(card);
+            }
+        }
+
+        // ==========================================
+        // MODAL RESET & TOAST NOTIFIKASI
+        // ==========================================
+        function openResetModal() {
+            playCyberSound('warn');
+            const m = document.getElementById('reset-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const m = document.getElementById('reset-modal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            resetDefaultData();
+            renderAll();
+            closeResetModal();
+            playCyberSound('click');
+            showToast('Seluruh memori sistem telah di-reset.', 'info');
+            updateRobotDialog('Sistem memori telah dibersihkan. Siap memulai lembaran muraja\'ah baru!');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let border = 'border-cyan-500/50 text-cyan-200';
+            let icon = 'fa-robot text-cyan-400';
+            if (type === 'success') {
+                border = 'border-emerald-500/50 text-emerald-200';
+                icon = 'fa-circle-check text-emerald-400';
+            } else if (type === 'warn') {
+                border = 'border-amber-500/50 text-amber-200';
+                icon = 'fa-triangle-exclamation text-amber-400';
+            }
+
+            toast.className = `pointer-events-auto glass-panel border ${border} px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Jalankan aplikasi saat halaman dimuat
+        window.onload = initApp;
+    </script>
+</body>
+</html>
